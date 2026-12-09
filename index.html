@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Oficina</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <h1>🔧 Minha Oficina</h1>
+        <p>Assistente de orçamentos por voz</p>
+
+        <button id="btnGravar">
+            🎤 Falar orçamento
+        </button>
+
+        <p id="status">Aguardando comando de voz...</p>
+
+        <section class="orcamento">
+
+            <h2>Orçamento atual</h2>
+
+            <ul id="listaPecas"></ul>
+
+            <p>Peças e serviços: <span id="totalPecas">R$ 0,00</span></p>
+
+            <p>Mão de obra: <span id="maoObra">R$ 0,00</span></p>
+
+            <h2>Total: <span id="totalGeral">R$ 0,00</span></h2>
+
+        </section>
+
+        <button id="btnOuvir">🔊 Ouvir orçamento</button>
+
+
+        <section id="confirmacao" hidden>
+
+        <h2>O orçamento está correto?</h2>
+
+        <button id="btnConfirmar">
+        ✅ Está correto
+        </button>
+
+        <button id="btnCorrigir">
+        🎤 Corrigir
+        </button>
+
+    </section>
+
+        <button id="btnCompartilhar">📲 Enviar pelo WhatsApp</button>
+
+        <button id="btnLimpar">➕ Novo orçamento</button>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
