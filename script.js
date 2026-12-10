@@ -41,12 +41,24 @@ if (SpeechRecognition) {
 
     reconhecimento.onstart = () => {
 
-        status.textContent = "Estou ouvindo. Fale com calma...";
+    status.textContent = "Estou ouvindo. Fale com calma...";
 
-        btnGravar.textContent = "⏹ Finalizar gravação";
-        btnGravar.style.backgroundColor = "#dc2626";
+    btnGravar.textContent = "⏹ Finalizar gravação";
+    btnGravar.style.backgroundColor = "#dc2626";
 
-    };
+    if (modoCorrecao) {
+
+        btnCorrigir.textContent = "⏹ Finalizar correção";
+        btnCorrigir.style.backgroundColor = "#dc2626";
+
+        status.textContent = "Corrigindo... Estou ouvindo.";
+
+    }
+
+};
+
+
+
 
     reconhecimento.onresult = (evento) => {
 
@@ -90,6 +102,8 @@ if (SpeechRecognition) {
         btnGravar.textContent = "🎤 Falar orçamento";
         btnGravar.style.backgroundColor = "#198754";
         btnGravar.disabled = false;
+        btnCorrigir.textContent = "✏️ Corrigir";
+        btnCorrigir.style.backgroundColor = "";
 
         if (textoCompleto.trim() !== "") {
 
@@ -103,7 +117,7 @@ if (SpeechRecognition) {
 
     };
 
-} else {
+}   else {
 
     status.textContent = "Navegador incompatível.";
     btnGravar.disabled = true;
@@ -113,6 +127,7 @@ if (SpeechRecognition) {
 
 let pecas = [];
 let maoObra = 0;
+let modoCorrecao = false;
 
 function formatarMoeda(valor) {
     return valor.toLocaleString("pt-BR", {
@@ -136,12 +151,62 @@ texto = texto.replace(
 
 texto = texto.replace(
     /(\d+)\s*(?:reais?)?\s+e\s+(\d{1,2})(?:\s*centavos?)?\b/g,
-    "$1,$2"
+    (original, reais, centavos) => {
+        return reais + "," + centavos.padStart(2, "0");
+    }
 );
 
-    if (corrigirOrcamento(texto)) {
-    return;
+    if (modoCorrecao) {
+
+    modoCorrecao = false;
+
+    texto = texto.replace(/[.!?]+$/, "").trim();
+
+    if (!texto.startsWith("remover ") &&
+        texto !== "desfazer") {
+
+        texto = texto.replace(
+            /(?<![\p{L}\p{N}])(corrigir|custa|custe|custou|vale|valeu|fica|ficou|para|é|era)(?![\p{L}\p{N}])/gu,
+            ""
+        );
+
+        texto = texto.replace(/\s+/g, " ").trim();
+        texto = texto.replace(
+            /\s+e\s+(?=(?:r\$\s*)?\d)/g,
+            " "
+);
+
+        texto = texto.replace(/^(o|a|os|as)\s+/, "");
+
+        const dados = texto.match(
+            /^(.+?)\s+(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)\s*(?:reais?)?$/
+        );
+
+        if (dados) {
+
+            texto = "corrigir " + dados[1] +
+                " para " + dados[2];
+
+        }
     }
+
+    console.log("Comando de correção:", texto);
+
+    if (!corrigirOrcamento(texto)) {
+
+        status.textContent = "Correção não reconhecida.";
+
+        falar("Não consegui corrigir. Tente novamente.");
+
+    }
+
+    return;
+}
+
+
+if (corrigirOrcamento(texto)) {
+    return;
+}
 
     const padrao = /((?:\d+\s*x?\s*)?[a-zÀ-ÿ][a-zÀ-ÿ\s\d]*?)\s+(?:R\$\s*)?(\d+(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*reais?)?(?=\s|[,;.!]|$)/gi;
 
@@ -155,28 +220,31 @@ texto = texto.replace(
 
     resultados.forEach(resultado => {
 
-        const nome = resultado[1].trim();
-       const valor = Number(
-    resultado[2]
-        .replace(/\.(?=\d{3}(?:[.,]|$))/g, "")
-        .replace(",", ".")
-);
+    const nome = resultado[1]
+        .trim()
+        .replace(/\s+(e|é)$/i, "")
+        .trim();
 
+    const valor = Number(
+        resultado[2]
+            .replace(/\.(?=\d{3}(?:[.,]|$))/g, "")
+            .replace(",", ".")
+    );
 
-        if (nome.toLowerCase().includes("mão de obra")) {
+    if (nome.toLowerCase().includes("mão de obra")) {
 
-            maoObra = valor;
+        maoObra = valor;
 
-        } else {
+    } else {
 
-            pecas.push({
-                nome: nome,
-                valor: valor
-            });
+        pecas.push({
+            nome: nome,
+            valor: valor
+        });
 
-        }
+    }
 
-    });
+});
 
     atualizarOrcamento();
 
@@ -216,8 +284,16 @@ function atualizarOrcamento() {
 
         const item = document.createElement("li");
 
-        item.textContent =
-            peca.nome + " - " + formatarMoeda(peca.valor);
+        const nomePeca = document.createElement("span");
+        nomePeca.className = "nome-peca";
+        nomePeca.textContent = peca.nome;
+
+        const valorPeca = document.createElement("span");
+        valorPeca.className = "valor-peca";
+        valorPeca.textContent = formatarMoeda(peca.valor);
+
+        item.appendChild(nomePeca);
+        item.appendChild(valorPeca);
 
         lista.appendChild(item);
 
@@ -293,27 +369,39 @@ btnCompartilhar.addEventListener("click", () => {
         return;
     }
 
-    let mensagem = "*ORÇAMENTO*\n\n";
+    let mensagem = "🔧 *OFICINA DO CLAUDIÃO*\n";
+mensagem += "_Orçamento automotivo_\n\n";
+mensagem += "━━━━━━━━━━━━━━━━━\n\n";
+mensagem += "📋 *PEÇAS E SERVIÇOS*\n\n";
 
-    let total = 0;
+let total = 0;
 
-    pecas.forEach(peca => {
+pecas.forEach(peca => {
 
-        mensagem += peca.nome + " - " +
-            formatarMoeda(peca.valor) + "\n";
+    const nome = peca.nome.charAt(0).toUpperCase() +
+        peca.nome.slice(1);
 
-        total += peca.valor;
+    mensagem += "• " + nome + " — " +
+        formatarMoeda(peca.valor) + "\n";
 
-    });
+    total += peca.valor;
 
-    mensagem += "\n*Total de peças e serviços:* " +
-        formatarMoeda(total);
+});
 
-    mensagem += "\n*Mão de obra:* " +
-        formatarMoeda(maoObra);
+mensagem += "\n━━━━━━━━━━━━━━━━━\n\n";
 
-    mensagem += "\n\n*TOTAL GERAL:* " +
-        formatarMoeda(total + maoObra);
+mensagem += "*Subtotal:* " +
+    formatarMoeda(total) + "\n";
+
+mensagem += "*Mão de obra:* " +
+    formatarMoeda(maoObra) + "\n\n";
+
+mensagem += "💰 *VALOR TOTAL: " +
+    formatarMoeda(total + maoObra) + "*\n\n";
+
+mensagem += "━━━━━━━━━━━━━━━━━\n\n";
+mensagem += "Agradecemos pela preferência!\n";
+mensagem += "_Oficina do Claudião_";
 
     const link = "https://wa.me/?text=" +
         encodeURIComponent(mensagem);
@@ -323,35 +411,43 @@ btnCompartilhar.addEventListener("click", () => {
 });
 
 const btnLimpar = document.getElementById("btnLimpar");
+const confirmacaoLimpar = document.getElementById("confirmacaoLimpar");
+const btnConfirmarLimpar = document.getElementById("btnConfirmarLimpar");
+const btnCancelarLimpar = document.getElementById("btnCancelarLimpar");
 
 btnLimpar.addEventListener("click", () => {
 
+    confirmacaoLimpar.hidden = false;
+
     falar("Deseja apagar o orçamento atual e começar um novo?");
 
-    setTimeout(() => {
+    confirmacaoLimpar.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 
-        const confirmar = window.confirm(
-            "Deseja começar um novo orçamento?"
-        );
+});
 
-        if (confirmar) {
+btnConfirmarLimpar.addEventListener("click", () => {
 
-            pecas = [];
-            maoObra = 0;
+    pecas = [];
+    maoObra = 0;
 
-            atualizarOrcamento();
+    atualizarOrcamento();
 
-            status.textContent = "Novo orçamento iniciado.";
+    confirmacaoLimpar.hidden = true;
 
-            falar("Novo orçamento iniciado.");
+    status.textContent = "Novo orçamento iniciado.";
 
-        } else {
+    falar("Novo orçamento iniciado.");
 
-            falar("Orçamento mantido.");
+});
 
-        }
+btnCancelarLimpar.addEventListener("click", () => {
 
-    }, 4000);
+    confirmacaoLimpar.hidden = true;
+
+    falar("Orçamento mantido.");
 
 });
 
@@ -392,6 +488,10 @@ function carregarOrcamento() {
 function corrigirOrcamento(texto) {
 
     texto = texto.toLowerCase().trim();
+    texto = texto.replace(
+    /\s+[eé]\s*(?=\d)/g,
+    " "
+);
 
     if (texto === "desfazer") {
 
@@ -496,11 +596,28 @@ btnConfirmar.addEventListener("click", () => {
 
 btnCorrigir.addEventListener("click", () => {
 
-    status.textContent = "Aguardando correção.";
+    if (btnGravar.disabled) {
+        return;
+    }
 
-    falar("Pressione o microfone e diga o que deseja corrigir.");
+    if (modoCorrecao &&
+        btnGravar.textContent.includes("Finalizar")) {
+
+        btnGravar.click();
+        return;
+    }
+
+    if (btnGravar.textContent.includes("Finalizar")) {
+        return;
+    }
+
+    modoCorrecao = true;
+
+    btnGravar.click();
 
 });
 
+
 solicitarConfirmacao();
 carregarOrcamento();
+

@@ -4,15 +4,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Oficina</title>
+    <title>Oficina do Claudião</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#121212">
 </head>
 <body>
 
     <main class="container">
 
-        <h1>🔧 Minha Oficina</h1>
-        <p>Assistente de orçamentos por voz</p>
+        <header class="cabecalho">
+
+    <div class="marca">
+
+        <div class="simbolo-sport">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="identidade">
+            <span class="nome-superior">OFICINA DO</span>
+            <h1>CLAUDIÃO</h1>
+            <span class="especialidade">
+                SERVIÇOS AUTOMOTIVOS
+            </span>
+        </div>
+
+    </div>
+
+    <p class="subtitulo">
+        Assistente de orçamentos por voz
+    </p>
+
+</header>
 
         <button id="btnGravar">
             🎤 Falar orçamento
@@ -20,40 +45,74 @@
 
         <p id="status">Aguardando comando de voz...</p>
 
-        <section class="orcamento">
+      <section class="orcamento">
 
-            <h2>Orçamento atual</h2>
+    <h2 class="titulo-orcamento">
+        📋 ORÇAMENTO ATUAL
+    </h2>
 
-            <ul id="listaPecas"></ul>
+    <ul id="listaPecas"></ul>
 
-            <p>Peças e serviços: <span id="totalPecas">R$ 0,00</span></p>
+    <div class="resumo-orcamento">
 
-            <p>Mão de obra: <span id="maoObra">R$ 0,00</span></p>
+        <p class="linha-valor">
+            Peças e serviços
+            <span id="totalPecas">R$ 0,00</span>
+        </p>
 
-            <h2>Total: <span id="totalGeral">R$ 0,00</span></h2>
+        <p class="linha-valor">
+            Mão de obra
+            <span id="maoObra">R$ 0,00</span>
+        </p>
 
-        </section>
+    </div>
 
-        <button id="btnOuvir">🔊 Ouvir orçamento</button>
+    <div class="painel-total">
 
+        <span class="rotulo-total">VALOR TOTAL</span>
 
-        <section id="confirmacao" hidden>
+        <h2 id="totalGeral">R$ 0,00</h2>
 
-        <h2>O orçamento está correto?</h2>
+    </div>
 
-        <button id="btnConfirmar">
+</section>
+
+<button id="btnOuvir">
+    🔊 Ouvir orçamento
+</button>
+<section id="confirmacao" hidden>
+
+    <h2>O orçamento está correto?</h2>
+
+    <button id="btnConfirmar">
         ✅ Está correto
-        </button>
+    </button>
 
-        <button id="btnCorrigir">
-        🎤 Corrigir
-        </button>
+    <button id="btnCorrigir">
+        ✏️ Corrigir
+    </button>
 
-    </section>
+</section>
 
         <button id="btnCompartilhar">📲 Enviar pelo WhatsApp</button>
 
         <button id="btnLimpar">➕ Novo orçamento</button>
+
+        <section id="confirmacaoLimpar" hidden>
+
+    <h2>Começar um novo orçamento?</h2>
+
+    <p>O orçamento atual será apagado.</p>
+
+    <button id="btnConfirmarLimpar">
+        ✅ Sim, novo orçamento
+    </button>
+
+    <button id="btnCancelarLimpar">
+        ❌ Manter orçamento
+    </button>
+
+</section>
 
     </main>
 

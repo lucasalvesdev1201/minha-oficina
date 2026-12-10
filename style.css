@@ -92,3 +92,181 @@ button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+#confirmacaoLimpar {
+    background-color: #242424;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 15px;
+    border: 2px solid #555555;
+}
+
+#confirmacaoLimpar h2 {
+    font-size: 24px;
+    margin-top: 0;
+}
+
+#confirmacaoLimpar p {
+    color: #bbbbbb;
+    font-size: 18px;
+}
+
+#btnConfirmarLimpar {
+    background-color: #198754;
+    min-height: 90px;
+}
+
+#btnCancelarLimpar {
+    background-color: #dc2626;
+    min-height: 90px;
+}
+
+/* Identidade visual da oficina */
+
+.cabecalho {
+    padding: 25px 0 15px;
+    margin-bottom: 20px;
+    border-bottom: 3px solid #e32636;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.simbolo-sport {
+    display: flex;
+    gap: 5px;
+    transform: skewX(-15deg);
+}
+
+.simbolo-sport span {
+    display: block;
+    width: 12px;
+    height: 55px;
+    background-color: #e32636;
+}
+
+.identidade {
+    text-align: left;
+}
+
+.nome-superior {
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #bbbbbb;
+}
+
+.identidade h1 {
+    font-size: clamp(30px, 8vw, 42px);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 1px;
+    margin: 0;
+    color: #ffffff;
+}
+
+.especialidade {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #ff4d4d;
+}
+
+.subtitulo {
+    font-size: 14px;
+    color: #bbbbbb;
+    margin-top: 20px;
+}
+
+/* Painel de orçamento */
+
+.orcamento {
+    background-color: #242424;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.titulo-orcamento {
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-top: 0;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #444444;
+}
+
+#listaPecas {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+}
+
+#listaPecas li {
+    padding: 12px 0;
+    border-bottom: 1px solid #383838;
+    font-size: 16px;
+}
+
+.resumo-orcamento {
+    margin-top: 20px;
+}
+
+.linha-valor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    color: #bbbbbb;
+}
+
+.linha-valor span {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.painel-total {
+    background-color: #171717;
+    border-radius: 10px;
+    padding: 20px 10px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.rotulo-total {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #bbbbbb;
+}
+
+#totalGeral {
+    font-size: 36px;
+    color: #4ade80;
+    margin: 10px 0 0;
+}
+
+#listaPecas li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.nome-peca {
+    flex: 1;
+    text-transform: capitalize;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.valor-peca {
+    font-size: 16px;
+    font-weight: bold;
+    white-space: nowrap;
+    text-align: right;
+}
